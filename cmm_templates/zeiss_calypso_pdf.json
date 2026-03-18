@@ -1,0 +1,81 @@
+{
+  "template_id": "zeiss_calypso_pdf",
+  "description": "ZEISS Calypso Messprotokoll PDF. Header block: line1=report title, line2=plan_name+date, line4=drawing+time+order, line6=operator+cmm+part_number. Measurement rows match type IDs: Flat, Y, Z, X, CartDist, Length, Width, PosRec, Po2d, D, Cyl, Ang, Par, Run.",
+  "detection": {
+    "method": "keyword",
+    "keyword": "Messprotokoll ZEISS Calypso",
+    "search_lines": 5
+  },
+  "metadata": {
+    "method": "fixed_lines",
+    "fields": {
+      "plan_name": {
+        "line": 2,
+        "extract": "before_date"
+      },
+      "date": {
+        "line": 2,
+        "extract": "month_date_year"
+      },
+      "drawing_no": {
+        "line": 4,
+        "extract": "before_time"
+      },
+      "time": {
+        "line": 4,
+        "extract": "hh_mm_ss_ampm"
+      },
+      "order": {
+        "line": 4,
+        "extract": "after_time"
+      },
+      "operator": {
+        "line": 6,
+        "token": 0
+      },
+      "cmm": {
+        "line": 6,
+        "token": 1
+      },
+      "part_number": {
+        "line": 6,
+        "extract": "long_numeric"
+      }
+    }
+  },
+  "measurements": {
+    "method": "regex_row",
+    "type_ids": [
+      "Flat",
+      "Y",
+      "Z",
+      "X",
+      "CartDist",
+      "Length",
+      "Width",
+      "PosRec",
+      "Po2d",
+      "D",
+      "Cyl",
+      "Ang",
+      "Par",
+      "Run"
+    ],
+    "columns": [
+      "characteristic",
+      "id",
+      "actual",
+      "nominal",
+      "pos_tol",
+      "neg_tol",
+      "diff"
+    ]
+  },
+  "tol_columns": {
+    "actual": "actual",
+    "nominal": "nominal",
+    "upper_tol": "pos_tol",
+    "lower_tol": "neg_tol",
+    "deviation": "diff"
+  }
+}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}CMM Templates — CMM Converter{% endblock %}
+{% block page_title %}CMM Templates{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h2>CMM Templates</h2>
+  <p>Detection schemas for auto-identifying report formats</p></div>
+</div>
+
+<!-- Upload new template -->
+<div class="card mb-4">
+  <div class="card-header"><h3>Add Template</h3></div>
+  <div class="card-body">
+    <form method="post" action="/admin/templates/upload"
+          enctype="multipart/form-data"
+          style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+        <label>Template JSON File</label>
+        <input type="file" name="file" accept=".json" required
+               style="padding:7px 12px;"/>
+      </div>
+      <button type="submit" class="btn btn-primary">Upload Template</button>
+    </form>
+    <p class="text-muted text-sm mt-4">
+      The JSON must contain a <code>template_id</code> and
+      <code>detection.keyword</code> field. Templates are applied
+      format-agnostically — one template works for PDF, CSV, XLSX, TXT etc.
+    </p>
+  </div>
+</div>
+
+<!-- Template list -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;">
+  {% for t in templates %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3>{{ t.template_id }}</h3>
+        <span class="text-muted text-sm">{{ t._filename }}</span>
+      </div>
+      <div class="actions-row">
+        <a href="/admin/templates/download/{{ t._filename }}"
+           class="btn btn-ghost btn-sm">Download</a>
+        <form method="post"
+              action="/admin/templates/delete/{{ t._filename }}"
+              style="display:inline;">
+          <button class="btn btn-danger btn-sm"
+                  data-confirm="Delete template '{{ t.template_id }}'?">
+            Delete
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="text-muted text-sm" style="margin-bottom:10px;">
+        {{ t.description[:100] if t.description else "No description." }}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge" style="background:var(--accent-l);color:var(--accent-d);">
+          🔍 {{ t.detection.keyword if t.detection else "—" }}
+        </span>
+        {% if t.file_types %}
+          {% for ft in t.file_types %}
+            <span class="badge badge-no">{{ ft }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="badge badge-active">any format</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if not templates %}
+    <div class="empty-state" style="grid-column:1/-1;">
+      <div class="ei">📋</div><p>No templates registered. Upload one above.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

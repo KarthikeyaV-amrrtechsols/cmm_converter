@@ -1,0 +1,38 @@
+{
+  "template_id": "gs_engg_xlsx",
+  "description": "GS Engineering CAD model CMM report. Metadata uses label:value pattern with colon-suffix keys. Measurements repeat header rows (Name/Label/Charact.) followed by single data rows.",
+  "detection": {
+    "method": "keyword",
+    "keyword": "Customer :",
+    "search_lines": 15
+  },
+  "metadata": {
+    "method": "colon_label_scan",
+    "search_rows": 10,
+    "label_col": 3,
+    "value_col": 4
+  },
+  "measurements": {
+    "header_keyword": "Name",
+    "required_cols": [
+      "Name",
+      "Label",
+      "Charact.",
+      "Nominal",
+      "Actual ",
+      "Deviation ",
+      "Lower tol.",
+      "Upper tol.",
+      "OOT."
+    ],
+    "sub_rows_follow_header": true,
+    "skip_if_all_null": true
+  },
+  "tol_columns": {
+    "actual": "Actual ",
+    "nominal": "Nominal",
+    "upper_tol": "Upper tol.",
+    "lower_tol": "Lower tol.",
+    "deviation": "Deviation "
+  }
+}

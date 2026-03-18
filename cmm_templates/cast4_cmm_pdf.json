@@ -1,0 +1,94 @@
+{
+  "template_id": "cast4_cmm_pdf",
+  "description": "Cast 4 Aluminium CMM Inspection Report (Shendra). Block format: characteristic name line with [feature_label][type] then data line(s) starting with Dst/Dia/F/Wid/Len. Columns: A (actual), N (nominal), D/B (deviation), LT (lower tol), UT/T (upper tol), OOT (out-of-tolerance amount).",
+  "detection": {
+    "method": "keyword",
+    "keyword": "CAST 4 ALUMINIUM",
+    "search_lines": 5
+  },
+  "metadata": {
+    "method": "colon_inline",
+    "fields": {
+      "customer_name": {
+        "prefix": "Customer Name:"
+      },
+      "date": {
+        "prefix": "Date:"
+      },
+      "part_name": {
+        "prefix": "Part Name:"
+      },
+      "time": {
+        "prefix": "Time:"
+      },
+      "part_no": {
+        "prefix": "Part No:"
+      },
+      "rev_no": {
+        "prefix": "REV NO:"
+      },
+      "inspected_by": {
+        "prefix": "Inspected By:"
+      },
+      "sr_no": {
+        "prefix": "Sr No. :"
+      }
+    }
+  },
+  "measurements": {
+    "method": "block_parse",
+    "label_pattern": "^[A-Z][A-Z0-9_]+.*\\[(.*?)\\]",
+    "data_line_starts": [
+      "Dst",
+      "Dia",
+      "F",
+      "Wid",
+      "Len"
+    ],
+    "columns": {
+      "Dst": [
+        "actual",
+        "nominal",
+        "deviation",
+        "lower_tol",
+        "upper_tol",
+        "oot"
+      ],
+      "Dia": [
+        "actual",
+        "nominal",
+        "deviation",
+        "lower_tol",
+        "upper_tol",
+        "oot"
+      ],
+      "F": [
+        "actual",
+        "upper_tol"
+      ],
+      "Wid": [
+        "actual",
+        "nominal",
+        "deviation",
+        "lower_tol",
+        "upper_tol",
+        "oot"
+      ],
+      "Len": [
+        "actual",
+        "nominal",
+        "deviation",
+        "lower_tol",
+        "upper_tol",
+        "oot"
+      ]
+    }
+  },
+  "tol_columns": {
+    "actual": "actual",
+    "nominal": "nominal",
+    "upper_tol": "upper_tol",
+    "lower_tol": "lower_tol",
+    "deviation": "deviation"
+  }
+}

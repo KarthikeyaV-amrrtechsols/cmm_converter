@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Users — CMM Converter{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h2>Users</h2><p>Manage client and admin accounts</p></div>
+</div>
+
+<!-- Create user card -->
+<div class="card mb-4">
+  <div class="card-header"><h3>Create New User</h3></div>
+  <div class="card-body">
+    <form method="post" action="/admin/users/create"
+          style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="e.g. john_doe" required/>
+      </div>
+      <div class="form-group" style="margin:0;min-width:140px;">
+        <label>Role</label>
+        <select name="role">
+          <option value="client">Client</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Create User</button>
+    </form>
+  </div>
+</div>
+
+<!-- Users table -->
+<div class="card">
+  <div class="card-header">
+    <h3>All Users</h3>
+    <span class="text-muted text-sm">{{ users|length }} account(s)</span>
+  </div>
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="font-weight:500;">{{ u.username }}</td>
+          <td>
+            <span class="badge badge-{{ u.role }}-r">{{ u.role }}</span>
+          </td>
+          <td class="ts-muted">
+            {{ u.created_at[:10] if u.created_at else "—" }}
+          </td>
+          <td>
+            <span class="badge badge-{{ 'active' if u.get('active', True) else 'disabled' }}">
+              {{ "Active" if u.get("active", True) else "Disabled" }}
+            </span>
+          </td>
+          <td>
+            <div class="actions-row">
+              <form method="post" action="/admin/users/toggle/{{ u.username }}"
+                    style="display:inline;">
+                <button class="btn btn-muted btn-sm">
+                  {{ "Disable" if u.get("active", True) else "Enable" }}
+                </button>
+              </form>
+              <form method="post" action="/admin/users/delete/{{ u.username }}"
+                    style="display:inline;">
+                <button class="btn btn-danger btn-sm"
+                        data-confirm="Delete user '{{ u.username }}'? Their files will be kept.">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><div class="ei">👤</div><p>No users yet. Create one above.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

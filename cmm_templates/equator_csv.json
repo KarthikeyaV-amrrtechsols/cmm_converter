@@ -1,0 +1,77 @@
+{
+  "template_id": "equator_csv",
+  "description": "Renishaw Equator CMM measurement CSV. Non-tabular block format: title line, date line, column-header line, then blocks of (characteristic name / Object:xxx / data-line). Data line starts with a measurement type keyword.",
+  "detection": {
+    "method": "keyword",
+    "keyword": "(mm),ACTUAL,NOMINAL",
+    "search_lines": 10
+  },
+  "metadata": {
+    "report_title": {
+      "line": 0
+    },
+    "report_date": {
+      "line": 1
+    },
+    "units": {
+      "line": 2,
+      "split": ",",
+      "index": 0
+    },
+    "part_serial": {
+      "prefix": "Part Serial No:"
+    },
+    "company_name": {
+      "prefix": "Company Name  :"
+    },
+    "product_name": {
+      "prefix": "Product Name :"
+    }
+  },
+  "measurements": {
+    "method": "block_parse",
+    "data_line_starts": [
+      "X-axis",
+      "Y-axis",
+      "Z-axis",
+      "Flatness",
+      "LengthAvg",
+      "Lengthaug",
+      "Widthavg",
+      "TruePosition2D",
+      "Diameter",
+      "Profile",
+      "Profile (max.)",
+      "Roundness",
+      "Cylindricity",
+      "Angularity",
+      "Perpendicularity",
+      "Parallelism",
+      "Runout",
+      "Concentricity"
+    ],
+    "context_prefixes": [
+      "Object:",
+      "Plane:",
+      "Circle:",
+      "Point:"
+    ],
+    "columns": [
+      "type",
+      "actual",
+      "nominal",
+      "lo_tol",
+      "hi_tol",
+      "deviation",
+      "graphic",
+      "error"
+    ]
+  },
+  "tol_columns": {
+    "actual": "actual",
+    "nominal": "nominal",
+    "upper_tol": "hi_tol",
+    "lower_tol": "lo_tol",
+    "deviation": "deviation"
+  }
+}

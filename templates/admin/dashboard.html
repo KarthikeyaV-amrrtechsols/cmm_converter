@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — CMM Converter{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h2>Overview</h2><p>System-wide statistics and recent activity</p></div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card accent">
+    <div class="val" data-count="{{ total_users }}">{{ total_users }}</div>
+    <div class="lbl">Registered Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" data-count="{{ total_files }}">{{ total_files }}</div>
+    <div class="lbl">Total Files</div>
+  </div>
+  <div class="stat-card success">
+    <div class="val" data-count="{{ converted }}">{{ converted }}</div>
+    <div class="lbl">Converted</div>
+  </div>
+  <div class="stat-card warning">
+    <div class="val" data-count="{{ templates }}">{{ templates }}</div>
+    <div class="lbl">CMM Templates</div>
+  </div>
+</div>
+
+<!-- Quick links -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+  <a href="/admin/users"     class="card" style="padding:20px;display:flex;align-items:center;gap:12px;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='var(--card-sh-h)'" onmouseout="this.style.boxShadow='var(--card-sh)'">
+    <span style="font-size:28px;">👥</span>
+    <div><div style="font-weight:600;color:var(--text);">Manage Users</div>
+    <div class="text-muted text-sm">Create / disable accounts</div></div>
+  </a>
+  <a href="/admin/templates" class="card" style="padding:20px;display:flex;align-items:center;gap:12px;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='var(--card-sh-h)'" onmouseout="this.style.boxShadow='var(--card-sh)'">
+    <span style="font-size:28px;">📋</span>
+    <div><div style="font-weight:600;color:var(--text);">CMM Templates</div>
+    <div class="text-muted text-sm">Add / remove templates</div></div>
+  </a>
+  <a href="/admin/files"     class="card" style="padding:20px;display:flex;align-items:center;gap:12px;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='var(--card-sh-h)'" onmouseout="this.style.boxShadow='var(--card-sh)'">
+    <span style="font-size:28px;">📁</span>
+    <div><div style="font-weight:600;color:var(--text);">All Files</div>
+    <div class="text-muted text-sm">Browse every upload</div></div>
+  </a>
+  <a href="/admin/logs"      class="card" style="padding:20px;display:flex;align-items:center;gap:12px;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='var(--card-sh-h)'" onmouseout="this.style.boxShadow='var(--card-sh)'">
+    <span style="font-size:28px;">📜</span>
+    <div><div style="font-weight:600;color:var(--text);">Activity Logs</div>
+    <div class="text-muted text-sm">Full audit trail</div></div>
+  </a>
+</div>
+
+<!-- Recent logs -->
+<div class="card">
+  <div class="card-header">
+    <h3>Recent Activity</h3>
+    <a href="/admin/logs" class="btn btn-muted btn-sm">View all</a>
+  </div>
+  {% if recent_logs %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td class="ts-muted">{{ log.ts[:16].replace("T"," ") }}</td>
+          <td style="font-weight:500;">{{ log.username }}</td>
+          <td><span class="log-action">{{ log.action }}</span></td>
+          <td class="text-muted text-sm">{{ log.detail[:60] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><div class="ei">📭</div><p>No activity yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

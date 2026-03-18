@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CMM Converter{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <style>
+    /* micro icon font via unicode */
+    .icon::before { font-style: normal; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <h1>CMM<span style="color:var(--accent)">.</span></h1>
+      <span>Converter v3</span>
+    </div>
+
+    <nav class="sb-nav">
+      {% if user and user.role == "admin" %}
+        <div class="sb-section">Admin</div>
+        <a href="/admin/dashboard" class="sb-link {% if request.url.path == '/admin/dashboard' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="/admin/files" class="sb-link {% if '/admin/files' in request.url.path %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          All Files
+        </a>
+        <div class="sb-section">Manage</div>
+        <a href="/admin/users" class="sb-link {% if '/admin/users' in request.url.path %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Users
+        </a>
+        <a href="/admin/templates" class="sb-link {% if '/admin/templates' in request.url.path %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          CMM Templates
+        </a>
+        <a href="/admin/logs" class="sb-link {% if '/admin/logs' in request.url.path %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Activity Logs
+        </a>
+      {% else %}
+        <div class="sb-section">Client</div>
+        <a href="/client/dashboard" class="sb-link {% if '/client/dashboard' in request.url.path %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          My Files
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="sb-bottom">
+      {% if user %}
+        <div class="sb-user">
+          <strong>{{ user.sub }}</strong>
+          {{ user.role }}
+        </div>
+        <a href="/logout" class="btn btn-muted btn-sm mt-4" style="width:100%;justify-content:center;">
+          Sign out
+        </a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-area">
+    <header class="topbar">
+      <span class="topbar-title">{% block page_title %}{% endblock %}</span>
+      <div class="topbar-right">
+        {% if user %}
+          <span class="badge-role {% if user.role == 'admin' %}badge-admin{% else %}badge-client{% endif %}">
+            {{ user.role }}
+          </span>
+          <span style="font-size:13px;color:var(--muted);">{{ user.sub }}</span>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-body">
+      {% if flash_msg %}
+        <div id="flash-msg" class="alert alert-{{ flash_kind if flash_kind in ['success','error','info'] else 'info' }}">
+          {{ flash_msg }}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

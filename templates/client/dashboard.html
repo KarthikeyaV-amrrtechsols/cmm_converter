@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}My Files — CMM Converter{% endblock %}
+{% block page_title %}My Files{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h2>My Files</h2><p>Upload CMM reports to convert them to JSON</p></div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card accent"><div class="val" data-count="{{ total }}">{{ total }}</div><div class="lbl">Total Uploads</div></div>
+  <div class="stat-card success"><div class="val" data-count="{{ converted }}">{{ converted }}</div><div class="lbl">Converted</div></div>
+  <div class="stat-card warning"><div class="val" data-count="{{ total - converted }}">{{ total - converted }}</div><div class="lbl">Pending</div></div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header"><h3>Upload a Report</h3><span class="text-muted text-sm">XLS · XLSX · CSV · PDF · TXT · DOCX</span></div>
+  <div class="card-body">
+    <form id="upload-form" method="post" action="/client/upload" enctype="multipart/form-data">
+      <div class="upload-zone" id="upload-zone">
+        <div class="uz-icon">📂</div>
+        <strong>Drop a file here</strong>
+        <p>or click to browse — file will be auto-converted immediately</p>
+        <input type="file" id="file-input" name="file" accept=".xls,.xlsx,.csv,.pdf,.txt,.docx"/>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Uploaded Files</h3></div>
+  {% if files %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th><th>Template</th><th>Uploaded</th>
+          <th>Records</th><th>Pass %</th>
+          <th>Pass</th><th>Fail</th><th>No Data</th>
+          <th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+        <tr>
+          <td style="font-weight:500;">{{ f.name }}</td>
+          <td class="text-muted text-sm">
+            {% if f.template and f.template != "—" %}
+              <span style="font-family:var(--mono);font-size:11px;background:var(--accent-l);color:var(--accent-d);padding:2px 6px;border-radius:4px;">{{ f.template }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="ts-muted">{{ f.uploaded_at[:16].replace("T"," ") }}</td>
+          <td class="td-mono">{% if f.converted %}{{ f.total_meas }}{% else %}—{% endif %}</td>
+          <td>
+            {% if f.converted and f.total_meas > 0 %}
+            <div style="display:flex;align-items:center;gap:8px;min-width:100px;">
+              <div style="flex:1;background:var(--border);border-radius:4px;height:6px;">
+                <div style="width:{{ f.pass_pct }}%;background:{% if f.pass_pct >= 90 %}var(--success){% elif f.pass_pct >= 70 %}var(--warning){% else %}var(--danger){% endif %};height:6px;border-radius:4px;"></div>
+              </div>
+              <span style="font-size:12px;font-weight:600;color:{% if f.pass_pct >= 90 %}var(--success){% elif f.pass_pct >= 70 %}var(--warning){% else %}var(--danger){% endif %};">{{ f.pass_pct }}%</span>
+            </div>
+            {% else %}—{% endif %}
+          </td>
+          <td>{% if f.converted %}<span class="badge badge-pass">{{ f.pass_count }}</span>{% else %}—{% endif %}</td>
+          <td>{% if f.converted %}<span class="badge {% if f.fail_count > 0 %}badge-fail{% else %}badge-pass{% endif %}">{{ f.fail_count }}</span>{% else %}—{% endif %}</td>
+          <td>{% if f.converted %}<span class="badge badge-info">{{ f.no_data_count }}</span>{% else %}—{% endif %}</td>
+          <td>{% if f.converted %}<span class="badge badge-yes">Done</span>{% else %}<span class="badge badge-no">Pending</span>{% endif %}</td>
+          <td>
+            <div class="actions-row">
+              {% if f.converted %}
+                <a href="/client/view/{{ f.json_name }}" class="btn btn-ghost btn-sm">View</a>
+                <a href="/client/download/{{ f.json_name }}" class="btn btn-primary btn-sm">Download</a>
+              {% endif %}
+              <form method="post" action="/client/delete/{{ f.name }}" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete {{ f.name }}?">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="ei">📭</div><strong>No files yet</strong><p>Upload a CMM report above to get started.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

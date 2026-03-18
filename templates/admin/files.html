@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}All Files — CMM Converter{% endblock %}
+{% block page_title %}All Files{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h2>All Files</h2><p>Every upload across all users</p></div>
+  <span class="text-muted text-sm">{{ files|length }} file(s) total</span>
+</div>
+
+<div class="card">
+  {% if files %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th><th>Filename</th><th>Template</th><th>Uploaded</th>
+          <th>Records</th><th>Pass %</th>
+          <th>Pass</th><th>Fail</th><th>No Data</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+        <tr>
+          <td>
+            <span style="background:var(--accent-l);color:var(--accent-d);
+                         padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">
+              {{ f.username }}
+            </span>
+          </td>
+          <td style="font-weight:500;">{{ f.name }}</td>
+          <td class="text-muted text-sm">
+            {% if f.template and f.template != "—" %}
+              <span style="font-family:var(--mono);font-size:11px;background:var(--accent-l);
+                           color:var(--accent-d);padding:2px 6px;border-radius:4px;">{{ f.template }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="ts-muted">{{ f.uploaded_at[:16].replace("T"," ") }}</td>
+          <td class="td-mono">{% if f.converted %}{{ f.total_meas }}{% else %}—{% endif %}</td>
+          <td>
+            {% if f.converted and f.total_meas > 0 %}
+            <div style="display:flex;align-items:center;gap:8px;min-width:100px;">
+              <div style="flex:1;background:var(--border);border-radius:4px;height:6px;">
+                <div style="width:{{ f.pass_pct }}%;background:
+                  {% if f.pass_pct >= 90 %}var(--success)
+                  {% elif f.pass_pct >= 70 %}var(--warning)
+                  {% else %}var(--danger){% endif %};
+                  height:6px;border-radius:4px;"></div>
+              </div>
+              <span style="font-size:12px;font-weight:600;color:
+                {% if f.pass_pct >= 90 %}var(--success)
+                {% elif f.pass_pct >= 70 %}var(--warning)
+                {% else %}var(--danger){% endif %};">{{ f.pass_pct }}%</span>
+            </div>
+            {% else %}—{% endif %}
+          </td>
+          <td>{% if f.converted %}<span class="badge badge-pass">{{ f.pass_count }}</span>{% else %}—{% endif %}</td>
+          <td>{% if f.converted %}<span class="badge {% if f.fail_count > 0 %}badge-fail{% else %}badge-pass{% endif %}">{{ f.fail_count }}</span>{% else %}—{% endif %}</td>
+          <td>{% if f.converted %}<span class="badge badge-info">{{ f.no_data_count }}</span>{% else %}—{% endif %}</td>
+          <td>
+            <div class="actions-row">
+              {% if f.converted %}
+                <a href="/admin/view/{{ f.username }}/{{ f.json_name }}"
+                   class="btn btn-ghost btn-sm">View</a>
+                <a href="/admin/download/{{ f.username }}/{{ f.json_name }}"
+                   class="btn btn-primary btn-sm">Download</a>
+              {% endif %}
+              <form method="post" action="/admin/reconvert/{{ f.username }}/{{ f.name }}"
+                    style="display:inline;">
+                <button class="btn btn-muted btn-sm"
+                        data-confirm="Re-convert {{ f.name }}?">Re-convert</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="ei">📭</div><p>No files uploaded yet by any user.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

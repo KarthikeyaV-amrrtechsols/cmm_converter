@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ filename }} — CMM Converter{% endblock %}
+{% block page_title %}JSON Viewer{% endblock %}
+
+{% block content %}
+{% set meas = data.measurements if data.measurements is defined else [] %}
+{% set pass_rows  = meas | selectattr("status","eq","PASS")    | list %}
+{% set fail_rows  = meas | selectattr("status","eq","FAIL")    | list %}
+{% set nd_rows    = meas | selectattr("status","eq","NO_DATA") | list %}
+{% set pass_pct   = ((pass_rows|length / meas|length * 100) | round(1)) if meas|length > 0 else 0 %}
+
+<!-- Header -->
+<div class="page-header">
+  <div>
+    <h2>{{ filename }}</h2>
+    <p>Template: <strong>{{ data.template if data.template else "—" }}</strong>
+       &nbsp;·&nbsp; Source: {{ data.source_file if data.source_file else "—" }}</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ back_url if back_url else '/client/dashboard' }}" class="btn btn-muted">← Back</a>
+    {% if back_url %}
+      <a href="/admin/download/{{ request.path_params.username }}/{{ filename }}" class="btn btn-primary">⬇ Download JSON</a>
+    {% else %}
+      <a href="/client/download/{{ filename }}" class="btn btn-primary">⬇ Download JSON</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stat cards -->
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card accent">
+    <div class="val">{{ meas|length }}</div><div class="lbl">Total Records</div>
+  </div>
+  <div class="stat-card success">
+    <div class="val">{{ pass_rows|length }}</div><div class="lbl">Pass</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="val">{{ fail_rows|length }}</div><div class="lbl">Fail</div>
+  </div>
+  <div class="stat-card warning">
+    <div class="val">{{ nd_rows|length }}</div><div class="lbl">No Data</div>
+  </div>
+  <div class="stat-card {% if pass_pct >= 90 %}success{% elif pass_pct >= 70 %}warning{% else %}danger{% endif %}">
+    <div class="val">{{ pass_pct }}%</div><div class="lbl">Pass Rate</div>
+  </div>
+</div>
+
+<!-- Pass % bar -->
+{% if meas|length > 0 %}
+<div class="card mb-4" style="padding:16px 20px;">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span style="font-size:12px;font-weight:600;color:var(--muted);min-width:70px;">PASS RATE</span>
+    <div style="flex:1;background:var(--border);border-radius:6px;height:10px;overflow:hidden;">
+      <div style="display:flex;height:10px;">
+        <div style="width:{{ pass_pct }}%;background:var(--success);transition:width .5s;"></div>
+        <div style="width:{{ ((fail_rows|length / meas|length)*100)|round(1) }}%;background:var(--danger);transition:width .5s;"></div>
+        <div style="flex:1;background:var(--warning);opacity:.5;"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;font-size:12px;white-space:nowrap;">
+      <span style="color:var(--success);">● Pass {{ pass_pct }}%</span>
+      <span style="color:var(--danger);">● Fail {{ ((fail_rows|length / meas|length)*100)|round(1) }}%</span>
+      <span style="color:var(--warning);">● No Data {{ ((nd_rows|length / meas|length)*100)|round(1) }}%</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Metadata -->
+{% if data.metadata %}
+<div class="card mb-4">
+  <div class="card-header"><h3>Metadata</h3></div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
+      {% for k, v in data.metadata.items() %}
+        {% if v %}
+        <div>
+          <div class="text-muted text-sm" style="text-transform:uppercase;letter-spacing:.5px;font-size:10px;">{{ k }}</div>
+          <div style="font-weight:500;font-size:13.5px;">{{ v }}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Measurements with filter tabs -->
+{% if meas %}
+<div class="card mb-4">
+  <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+    <h3>Measurements</h3>
+    <!-- Filter tabs -->
+    <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+      <button class="filter-btn active" data-filter="all"
+        style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;
+               background:var(--accent);color:#fff;border-right:1px solid var(--border);">
+        All &nbsp;<span style="opacity:.8;">{{ meas|length }}</span>
+      </button>
+      <button class="filter-btn" data-filter="PASS"
+        style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;
+               background:var(--surface);color:var(--success);border-right:1px solid var(--border);">
+        Pass &nbsp;<span>{{ pass_rows|length }}</span>
+      </button>
+      <button class="filter-btn" data-filter="FAIL"
+        style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;
+               background:var(--surface);color:var(--danger);border-right:1px solid var(--border);">
+        Fail &nbsp;<span>{{ fail_rows|length }}</span>
+      </button>
+      <button class="filter-btn" data-filter="NO_DATA"
+        style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;
+               background:var(--surface);color:var(--warning);">
+        No Data &nbsp;<span>{{ nd_rows|length }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="meas-count" style="padding:6px 20px;font-size:12px;color:var(--muted);
+       background:var(--bg);border-bottom:1px solid var(--border);">
+    Showing all {{ meas|length }} records
+  </div>
+
+  <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+    <table id="meas-table">
+      <thead>
+        <tr>
+          {% for col in meas[0].keys() %}
+            {% if col != "status" %}<th>{{ col }}</th>{% endif %}
+          {% endfor %}
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in meas %}
+        <tr data-status="{{ m.status if m.status else 'NO_DATA' }}">
+          {% for col, val in m.items() %}
+            {% if col != "status" %}
+              <td class="{% if val is number %}td-mono{% endif %}">
+                {{ val if val is not none else "—" }}
+              </td>
+            {% endif %}
+          {% endfor %}
+          <td>
+            {% set st = m.status if m.status else "NO_DATA" %}
+            <span class="badge badge-{{ 'pass' if st=='PASS' else 'fail' if st=='FAIL' else 'info' }}">
+              {{ st.replace("_"," ") }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Raw JSON viewer -->
+<div class="card">
+  <div class="card-header">
+    <h3>Raw JSON</h3>
+    <button id="copy-json" class="btn btn-muted btn-sm">Copy</button>
+  </div>
+  <div class="json-viewer">
+    <div class="json-toolbar"><span>{{ filename }}</span></div>
+    <pre id="json-code">{{ raw }}</pre>
+  </div>
+</div>
+
+<script>
+// ── Filter tabs ──────────────────────────────────────────────
+const filterBtns = document.querySelectorAll('.filter-btn');
+const rows       = document.querySelectorAll('#meas-table tbody tr');
+const countEl    = document.getElementById('meas-count');
+const total      = rows.length;
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+
+    // update button styles
+    filterBtns.forEach(b => {
+      b.style.background = 'var(--surface)';
+      b.style.color = b.dataset.filter === 'PASS' ? 'var(--success)'
+                    : b.dataset.filter === 'FAIL' ? 'var(--danger)'
+                    : b.dataset.filter === 'NO_DATA' ? 'var(--warning)'
+                    : 'var(--muted)';
+    });
+    btn.style.background = filter === 'PASS'    ? 'var(--success)'
+                         : filter === 'FAIL'    ? 'var(--danger)'
+                         : filter === 'NO_DATA' ? 'var(--warning)'
+                         : 'var(--accent)';
+    btn.style.color = '#fff';
+
+    // show/hide rows
+    let visible = 0;
+    rows.forEach(row => {
+      const show = filter === 'all' || row.dataset.status === filter;
+      row.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    // update count label
+    const label = filter === 'all'     ? `all ${total} records`
+                : filter === 'PASS'    ? `${visible} passing records`
+                : filter === 'FAIL'    ? `${visible} failing records`
+                : `${visible} records with no data`;
+    countEl.textContent = `Showing ${label}`;
+  });
+});
+</script>
+{% endblock %}

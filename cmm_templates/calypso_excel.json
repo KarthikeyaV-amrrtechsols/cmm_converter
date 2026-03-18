@@ -1,0 +1,64 @@
+{
+  "template_id": "calypso_excel",
+  "description": "ZEISS Calypso Measuring Result \u2014 exported as XLS or XLSX. Header block uses fixed row/col positions. Measurement rows follow a detected 'Characteristic' header row.",
+  "detection": {
+    "method": "keyword",
+    "keyword": "Calypso Measuring Result",
+    "search_lines": 10
+  },
+  "metadata": {
+    "Measurement Plan": {
+      "row": 4,
+      "col": 1
+    },
+    "Date": {
+      "row": 4,
+      "col": 3,
+      "type": "date"
+    },
+    "Order": {
+      "row": 4,
+      "col": 5
+    },
+    "Drawing No.": {
+      "row": 7,
+      "col": 1
+    },
+    "Time": {
+      "row": 7,
+      "col": 3,
+      "type": "time"
+    },
+    "Part No.": {
+      "row": 7,
+      "col": 5
+    },
+    "Operator": {
+      "row": 10,
+      "col": 1
+    },
+    "CMM": {
+      "row": 10,
+      "col": 3
+    }
+  },
+  "measurements": {
+    "header_keyword": "Characteristic",
+    "columns": [
+      "Characteristic",
+      "Actual",
+      "Nominal",
+      "Upper Tol",
+      "Lower Tol",
+      "Deviation"
+    ],
+    "skip_if_all_null": true
+  },
+  "tol_columns": {
+    "actual": "Actual",
+    "nominal": "Nominal",
+    "upper_tol": "Upper Tol",
+    "lower_tol": "Lower Tol",
+    "deviation": "Deviation"
+  }
+}

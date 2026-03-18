@@ -1,0 +1,75 @@
+{
+  "template_id": "marathwada_mac_pdf",
+  "description": "Marathwada Auto Cluster CMM Inspection Report (Mitutoyo GEOPAK/MCOSMOS). Tabular layout. Header: Part Name, Part No., Customer, Drawing No., Date. Measurements: B No | Element name | Actual | Nominal | UpperTol | LowerTol | Deviation | Oversize. Element name field concatenates label+type without space.",
+  "detection": {
+    "method": "keyword",
+    "keyword": "Marathwada Auto Cluster",
+    "search_lines": 10
+  },
+  "metadata": {
+    "method": "keyword_scan",
+    "fields": {
+      "part_name": {
+        "prefix": "PART NAME"
+      },
+      "part_no": {
+        "prefix": "PART NO."
+      },
+      "customer_name": {
+        "prefix": "CUSTOMER NAME"
+      },
+      "drawing_no": {
+        "prefix": "DRW. NO."
+      },
+      "date": {
+        "prefix": "Date"
+      },
+      "inspector": {
+        "prefix": "INSPECTOR"
+      },
+      "document_no": {
+        "prefix": "Document No."
+      },
+      "rev_no": {
+        "prefix": "Rev. No."
+      }
+    }
+  },
+  "measurements": {
+    "method": "tabular_rows",
+    "header_keyword": "B No",
+    "columns": [
+      "b_no",
+      "element_name",
+      "actual",
+      "nominal",
+      "upper_tol",
+      "lower_tol",
+      "deviation",
+      "oversize"
+    ],
+    "split_element_name": true,
+    "element_types": [
+      "Flatness",
+      "Distance",
+      "Diameter",
+      "Position",
+      "Parallelism",
+      "Perpendicularity",
+      "Roundness",
+      "Cylindricity",
+      "Surface profile tolerance",
+      "Position of axis",
+      "Angularity",
+      "Runout",
+      "Profile"
+    ]
+  },
+  "tol_columns": {
+    "actual": "actual",
+    "nominal": "nominal",
+    "upper_tol": "upper_tol",
+    "lower_tol": "lower_tol",
+    "deviation": "deviation"
+  }
+}
